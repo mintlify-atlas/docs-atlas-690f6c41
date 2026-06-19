@@ -1,7 +1,7 @@
 ---
-title: "AdGuardian Term CLI Flags Reference"
+title: "AdGuardian Term CLI Flags and Command-Line Reference"
 sidebarTitle: "CLI Flags"
-description: "Pass AdGuard Home connection details directly on the command line using AdGuardian's four supported flags: --adguard-ip, --adguard-port, --adguard-username, --adguard-password."
+description: "AdGuardian Term supports four CLI flags for AdGuard Home connection details: --adguard-ip, --adguard-port, --adguard-username, and --adguard-password."
 ---
 
 AdGuardian accepts four command-line flags for passing AdGuard Home connection details at launch time. Flags are an alternative to environment variables — when both are provided for the same field, the CLI flag takes precedence because `welcome.rs` calls `env::set_var` with the flag's value, overwriting whatever was previously in the environment.
@@ -38,7 +38,7 @@ adguardian -- \
   --adguard-password "bobs-your-uncle"
 ```
 
-The `--` separator before the flags is required. It signals to the shell (and any wrapper that invoked AdGuardian) that what follows are arguments destined for the AdGuardian binary itself, rather than arguments to the shell or a parent process such as `cargo run`.
+The `--` separator in the example above is a shell convention that signals the end of options for the invoking process. It is necessary when running through a wrapper such as `cargo run` (e.g. `cargo run -- --adguard-ip 192.168.180.1`) so that Cargo does not consume the flags itself. When invoking the compiled binary directly, `--` is not required — AdGuardian's argument parser simply scans all arguments for recognized flag names.
 
 ## Precedence over environment variables
 

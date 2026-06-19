@@ -1,5 +1,5 @@
 ---
-title: "Build AdGuardian Term from Source"
+title: "Build AdGuardian Term from Source Using Cargo and Make"
 sidebarTitle: "Build from Source"
 description: "Clone the AdGuardian Term repository and compile a release binary with Cargo. Useful for unsupported architectures or custom forks."
 ---
@@ -89,7 +89,7 @@ The `Makefile` at the root of the repository provides the following targets. Eve
 
 ## Release binary location
 
-After `cargo build --release` (or `make build`, which builds in debug mode by default) completes, the compiled binary is written to:
+After `cargo build --release` completes, the compiled binary is written to:
 
 ```
 ./target/release/adguardian        # Linux / macOS

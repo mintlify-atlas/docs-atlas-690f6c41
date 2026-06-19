@@ -44,7 +44,7 @@ The project source lives entirely under `src/` and is divided into four top-leve
   | `fetch_status.rs` | `GET /control/status` | `StatusResponse` |
   | `fetch_filters.rs` | `GET /control/filtering/status` | `AdGuardFilteringStatus` |
 
-  The shared `mod.rs` also contains the `DomainData` struct (a `name`/`count` pair used by the stats top-lists) and the `deserialize_domains` helper that converts AdGuard's `Vec<HashMap<String, i32>>` format into `Vec<DomainData>`.
+  The `DomainData` struct (a `name`/`count` pair used by the stats top-lists) and the `deserialize_domains` helper that converts AdGuard's `Vec<HashMap<String, i32>>` format into `Vec<DomainData>` are both defined in `fetch_stats.rs` alongside `StatsResponse`.
 </Accordion>
 
 <Accordion title="src/ui.rs — terminal rendering">

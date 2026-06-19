@@ -94,7 +94,7 @@ To reformat files in place locally, run `cargo fmt` without the `-- --check` fla
 `cargo check` performs a fast compilation pass that resolves types and reports errors without producing a final binary. It is significantly faster than a full build and is useful for a quick feedback loop during development.
 
 ```bash
-cargo check
+cargo check --all-features
 ```
 
 ```bash
@@ -124,7 +124,7 @@ The `make bench` target depends on `make build`, so the project is compiled befo
 Documentation is generated from Rustdoc comments using:
 
 ```bash
-cargo doc --no-deps
+cargo doc --no-deps --all-features
 ```
 
 ```bash

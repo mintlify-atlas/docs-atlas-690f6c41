@@ -1,7 +1,7 @@
 ---
-title: "Configure AdGuardian Term in Docker"
+title: "AdGuardian Term in Docker: Configuration Reference"
 sidebarTitle: "Docker Config"
-description: "Pass AdGuard Home credentials and optional settings to the AdGuardian Docker container using -e flags or a Docker Compose environment block."
+description: "Run AdGuardian Term in Docker with -e flags or a Compose environment block. Requires -it for the interactive TUI; supports all eight config variables."
 ---
 
 When running AdGuardian in Docker, all configuration is done via environment variables passed with `-e`. The container exposes no ports and requires no volumes — it is a single static binary running in a `scratch` image that writes only to the terminal attached to it.
