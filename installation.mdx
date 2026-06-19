@@ -1,0 +1,139 @@
+---
+title: "Install AdGuardian Term on Linux, macOS, and Windows"
+sidebarTitle: "Installation"
+description: "Install AdGuardian Term via Docker, Cargo, pre-built binary, Scoop (Windows), AUR (Arch Linux), or the one-liner quick-start script."
+---
+
+AdGuardian Term can be installed in six ways. **Docker** is the quickest path if you already have Docker — no Rust toolchain needed and the image is only 12 MB. **Pre-built binaries** are the best choice for machines without Docker or Rust, since the executable has zero runtime dependencies. **Cargo** (`cargo install adguardian`) is ideal if you already have the Rust toolchain. **Scoop** covers Windows users who prefer a package manager. The **AUR** package targets Arch Linux. Finally, the **one-liner quick-start script** auto-detects your OS and architecture, downloads the right binary, and launches it — perfect for a fast first run on any Unix-like system.
+
+<Note>
+  **Not sure which method to choose?**
+  - **Docker** is the easiest but requires the Docker daemon and adds a small layer of overhead (the image is 12 MB).
+  - **Pre-built binary** has no dependencies at all — download, `chmod +x`, and run.
+  - **Cargo** is straightforward if you already have Rust installed, and keeps the binary in your `~/.cargo/bin` PATH automatically.
+  - **Build from source** is required if your system architecture isn't listed below, or if you want to run a fork or apply local modifications.
+</Note>
+
+## Installation Methods
+
+<Tabs>
+  <Tab title="Docker">
+    Pull and run the latest image from Docker Hub with a single command:
+
+    ```bash
+    docker run -it lissy93/adguardian
+    ```
+
+    If you encounter issues with Docker Hub, or prefer a different registry, the same image is published to the GitHub Container Registry:
+
+    ```bash
+    docker run -it ghcr.io/lissy93/adguardian
+    ```
+
+    To build the image yourself from source (for example, to apply local changes or pin a specific commit):
+
+    ```bash
+    docker buildx build -t adguardian .
+    docker run -it adguardian
+    ```
+
+    To pass your AdGuard Home credentials at runtime, use `-e` flags — see the [Quickstart](/quickstart) for a full example with all environment variables.
+  </Tab>
+
+  <Tab title="Cargo">
+    If you have Rust and Cargo installed, pull AdGuardian Term directly from [crates.io](https://crates.io/crates/adguardian):
+
+    ```bash
+    cargo install adguardian
+    ```
+
+    Once installed, the `adguardian` binary is placed in `~/.cargo/bin` (which should already be on your `PATH`). Launch it with:
+
+    ```bash
+    adguardian
+    ```
+
+    If you don't yet have Rust, install it via [rustup](https://rustup.rs/):
+
+    ```bash
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+    ```
+  </Tab>
+
+  <Tab title="Binary">
+    Pre-built binaries for each supported platform are published to GitHub Releases. Download the binary for your system, make it executable, and run it:
+
+    ```bash
+    curl -L -o adguardian https://github.com/Lissy93/AdGuardian-Term/releases/latest/download/adguardian-linux && \
+    chmod +x adguardian && \
+    ./adguardian
+    ```
+
+    Replace the filename at the end of the URL with the target that matches your platform:
+
+    | Platform | Binary filename |
+    |---|---|
+    | Linux x86\_64 | `adguardian-linux` |
+    | Linux ARM64 | `adguardian-linux-arm64` |
+    | Linux ARMv7 | `adguardian-linux-armv7` |
+    | macOS ARM64 (Apple Silicon) | `adguardian-macos` |
+    | macOS x86\_64 (Intel) | `adguardian-macos-x86_64` |
+    | Windows | `adguardian-windows.exe` |
+
+    All binaries are available at:
+    `https://github.com/Lissy93/AdGuardian-Term/releases/latest/download/<binary-filename>`
+
+    Alternatively, visit the [Releases page](https://github.com/Lissy93/AdGuardian-Term/releases) to browse all versions and download manually.
+  </Tab>
+
+  <Tab title="Scoop">
+    On Windows, AdGuardian Term is available through the [Scoop](https://scoop.sh/) package manager via the `extras` bucket:
+
+    ```bash
+    scoop install extras/adguardian
+    ```
+
+    If you haven't added the `extras` bucket yet, Scoop will prompt you to do so, or you can add it manually first:
+
+    ```bash
+    scoop bucket add extras
+    scoop install adguardian
+    ```
+
+    This was contributed by [@kzshantonu](https://github.com/kzshantonu) in [ScoopInstaller/Extras#11386](https://github.com/ScoopInstaller/Extras/pull/11386).
+  </Tab>
+
+  <Tab title="AUR">
+    On Arch Linux, AdGuardian Term is available from the [Arch User Repository](https://aur.archlinux.org/packages/adguardian). Install it with your preferred AUR helper:
+
+    ```bash
+    # Using paru
+    paru -Syu adguardian
+
+    # Using yay
+    yay -Syu adguardian
+    ```
+
+    Or clone and build manually with `makepkg`:
+
+    ```bash
+    git clone https://aur.archlinux.org/adguardian.git
+    cd adguardian
+    makepkg -si
+    ```
+  </Tab>
+
+  <Tab title="One-Liner">
+    The quick-start script detects your operating system and CPU architecture, downloads the appropriate binary from GitHub Releases, marks it executable, and runs it — all in one step:
+
+    ```bash
+    bash <(curl -sL https://raw.githubusercontent.com/Lissy93/AdGuardian-Term/main/quick-start.sh)
+    ```
+
+    The script supports Linux (x86\_64, ARM64, ARMv7), macOS (ARM64, x86\_64), and Windows (via Cygwin). If your architecture is not supported, it will print an error and direct you to the documentation for alternative installation methods.
+
+    <Note>
+      Review the [quick-start.sh](https://github.com/Lissy93/AdGuardian-Term/blob/main/quick-start.sh) script before running it to understand exactly what it does. It uses `curl` or `wget` (whichever is available) to download the binary to `./adguardian` in your current directory.
+    </Note>
+  </Tab>
+</Tabs>

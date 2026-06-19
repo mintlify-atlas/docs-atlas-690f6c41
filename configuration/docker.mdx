@@ -1,0 +1,100 @@
+---
+title: "Configure AdGuardian Term in Docker"
+sidebarTitle: "Docker Config"
+description: "Pass AdGuard Home credentials and optional settings to the AdGuardian Docker container using -e flags or a Docker Compose environment block."
+---
+
+When running AdGuardian in Docker, all configuration is done via environment variables passed with `-e`. The container exposes no ports and requires no volumes — it is a single static binary running in a `scratch` image that writes only to the terminal attached to it.
+
+## Required: interactive terminal flags
+
+AdGuardian renders a full-screen TUI, so the container **must** be started with `-it` (allocate a pseudo-TTY and keep stdin open). Without these flags the terminal will not render correctly.
+
+## Basic `docker run` — required variables only
+
+```bash
+docker run \
+  -e "ADGUARD_IP=192.168.180.1" \
+  -e "ADGUARD_PORT=3000" \
+  -e "ADGUARD_USERNAME=admin" \
+  -e "ADGUARD_PASSWORD=yourpassword" \
+  -it lissy93/adguardian
+```
+
+## Full `docker run` — all variables
+
+The example below additionally sets every optional variable:
+
+```bash
+docker run \
+  -e "ADGUARD_IP=192.168.180.1" \
+  -e "ADGUARD_PORT=3000" \
+  -e "ADGUARD_USERNAME=admin" \
+  -e "ADGUARD_PASSWORD=yourpassword" \
+  -e "ADGUARD_PROTOCOL=http" \
+  -e "ADGUARD_UPDATE_INTERVAL=2" \
+  -e "ADGUARD_TIMEOUT=5" \
+  -e "ADGUARD_QUERYLOG_LIMIT=100" \
+  -it lissy93/adguardian
+```
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ADGUARD_IP` | — | IP address or hostname of your AdGuard Home instance |
+| `ADGUARD_PORT` | — | Port AdGuard Home's HTTP API listens on |
+| `ADGUARD_USERNAME` | — | AdGuard Home username |
+| `ADGUARD_PASSWORD` | — | AdGuard Home password |
+| `ADGUARD_PROTOCOL` | `http` | `http` or `https` |
+| `ADGUARD_UPDATE_INTERVAL` | `2` | Dashboard refresh rate, in seconds (minimum `1`) |
+| `ADGUARD_TIMEOUT` | `5` | Per-request HTTP timeout, in seconds (minimum `1`) |
+| `ADGUARD_QUERYLOG_LIMIT` | `100` | Max query log entries fetched per update cycle |
+
+## Docker Compose
+
+```yaml
+services:
+  adguardian:
+    image: lissy93/adguardian
+    stdin_open: true
+    tty: true
+    environment:
+      ADGUARD_IP: "192.168.180.1"
+      ADGUARD_PORT: "3000"
+      ADGUARD_USERNAME: "admin"
+      ADGUARD_PASSWORD: "yourpassword"
+      ADGUARD_UPDATE_INTERVAL: "5"
+```
+
+`stdin_open: true` is the Compose equivalent of `-i`, and `tty: true` is the equivalent of `-t`. Both are required.
+
+## Alternative registry: GHCR
+
+The image is published to both Docker Hub and the GitHub Container Registry. If you experience pull-rate limits on Docker Hub, replace the image name with the GHCR equivalent:
+
+```bash
+docker run \
+  -e "ADGUARD_IP=192.168.180.1" \
+  -e "ADGUARD_PORT=3000" \
+  -e "ADGUARD_USERNAME=admin" \
+  -e "ADGUARD_PASSWORD=yourpassword" \
+  -it ghcr.io/lissy93/adguardian
+```
+
+<Note>
+  The Docker image is built on a `scratch` base — the smallest possible base image — containing only the statically compiled AdGuardian binary and the CA certificate bundle copied from the Alpine builder stage. The resulting image is approximately 12 MB. There is no shell, no package manager, and no OS userland inside the container.
+</Note>
+
+<Warning>
+  Hardcoding `ADGUARD_PASSWORD` directly in a `docker-compose.yml` file that is committed to version control will expose your credentials in your repository history. Instead, reference the value from a `.env` file that is listed in `.gitignore`, or use [Docker secrets](https://docs.docker.com/engine/swarm/secrets/) if you are running in Swarm mode. A `.env` file sitting next to your `docker-compose.yml` is automatically picked up by Compose:
+
+  ```bash
+  # .env  (do NOT commit this file)
+  ADGUARD_PASSWORD=yourpassword
+  ```
+
+  ```yaml
+  # docker-compose.yml
+  environment:
+    ADGUARD_PASSWORD: "${ADGUARD_PASSWORD}"
+  ```
+</Warning>

@@ -1,0 +1,82 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "AdGuardian Term",
+  "projectDescription": "A terminal-based, real-time traffic monitoring and statistics dashboard for AdGuard Home instances, written in Rust.",
+  "theme": "aspen",
+  "primaryColor": "#14cf69",
+  "lightColor": "#0b2012",
+  "darkColor": "#bdcec3",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/environment-variables",
+              "configuration/cli-flags",
+              "configuration/docker"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/docker",
+              "deployment/web-mode",
+              "deployment/build-from-source"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/contributing",
+              "development/architecture",
+              "development/testing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time DNS query monitoring with live table updates",
+    "Block and allow statistics with percentage gauge",
+    "30-day historical query count chart (DNS queries vs blocked)",
+    "Active filter list display with rule counts",
+    "Top queried domains, top blocked domains, and top clients lists",
+    "AdGuard Home connection status panel (version, ports, protection state)",
+    "Zero-dependency static binary — runs on Linux, macOS, and Windows",
+    "Docker image (~12 MB) for container-based deployment",
+    "Web mode via ttyd for browser-based terminal access",
+    "Interactive setup prompt for missing credentials",
+    "Automatic update check against crates.io on startup",
+    "Configurable refresh interval and query log limit"
+  ],
+  "publicApiSurface": [
+    "adguardian (binary entrypoint)",
+    "--adguard-ip flag",
+    "--adguard-port flag",
+    "--adguard-username flag",
+    "--adguard-password flag",
+    "ADGUARD_IP env var",
+    "ADGUARD_PORT env var",
+    "ADGUARD_USERNAME env var",
+    "ADGUARD_PASSWORD env var",
+    "ADGUARD_PROTOCOL env var",
+    "ADGUARD_UPDATE_INTERVAL env var",
+    "ADGUARD_TIMEOUT env var",
+    "ADGUARD_QUERYLOG_LIMIT env var",
+    "docker run lissy93/adguardian",
+    "cargo install adguardian",
+    "quick-start.sh one-liner"
+  ]
+}

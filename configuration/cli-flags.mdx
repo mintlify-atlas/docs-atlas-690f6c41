@@ -1,0 +1,59 @@
+---
+title: "AdGuardian Term CLI Flags Reference"
+sidebarTitle: "CLI Flags"
+description: "Pass AdGuard Home connection details directly on the command line using AdGuardian's four supported flags: --adguard-ip, --adguard-port, --adguard-username, --adguard-password."
+---
+
+AdGuardian accepts four command-line flags for passing AdGuard Home connection details at launch time. Flags are an alternative to environment variables — when both are provided for the same field, the CLI flag takes precedence because `welcome.rs` calls `env::set_var` with the flag's value, overwriting whatever was previously in the environment.
+
+## Supported flags
+
+<ParamField path="--adguard-ip" type="string">
+  The IP address or hostname of your AdGuard Home instance. Equivalent to the `ADGUARD_IP` environment variable.
+</ParamField>
+
+<ParamField path="--adguard-port" type="string">
+  The port that AdGuard Home's HTTP API is listening on. Equivalent to the `ADGUARD_PORT` environment variable. Must be parseable as a valid `u16` port number.
+</ParamField>
+
+<ParamField path="--adguard-username" type="string">
+  Your AdGuard Home username, used for HTTP Basic authentication. Equivalent to the `ADGUARD_USERNAME` environment variable.
+</ParamField>
+
+<ParamField path="--adguard-password" type="string">
+  Your AdGuard Home password. Equivalent to the `ADGUARD_PASSWORD` environment variable.
+</ParamField>
+
+<Note>
+  These are the only four CLI flags AdGuardian supports. The optional settings — `ADGUARD_PROTOCOL`, `ADGUARD_UPDATE_INTERVAL`, `ADGUARD_TIMEOUT`, and `ADGUARD_QUERYLOG_LIMIT` — have no corresponding flags and can only be configured via environment variables.
+</Note>
+
+## Usage example
+
+```bash
+adguardian -- \
+  --adguard-ip "192.168.180.1" \
+  --adguard-port "3000" \
+  --adguard-username "admin" \
+  --adguard-password "bobs-your-uncle"
+```
+
+The `--` separator before the flags is required. It signals to the shell (and any wrapper that invoked AdGuardian) that what follows are arguments destined for the AdGuardian binary itself, rather than arguments to the shell or a parent process such as `cargo run`.
+
+## Precedence over environment variables
+
+Internally, flag parsing in `welcome.rs` iterates over `std::env::args()` and, for each recognized flag, immediately calls `env::set_var` with the corresponding variable name. This means a flag value **overwrites** any same-named environment variable that was already set in the process environment. The effective precedence is:
+
+```text
+CLI flag  >  environment variable  >  interactive prompt default
+```
+
+For example, if `ADGUARD_IP` is already exported as `10.0.0.1` in your shell and you also pass `--adguard-ip 192.168.180.1`, AdGuardian will connect to `192.168.180.1`.
+
+<Note>
+  Any missing required values not supplied by flags or environment variables are collected through an interactive prompt at startup. AdGuardian will never silently skip a required field.
+</Note>
+
+<Tip>
+  Typing four flags on every invocation becomes tedious quickly. For a persistent setup — especially on a home server or in a cron-like context — consider exporting the variables in your shell profile or storing them in a `.env` file. When running in Docker, pass them with `-e` flags or an `environment` block in your Compose file. See the [Environment Variables](/configuration/environment-variables) and [Docker Config](/configuration/docker) pages for details.
+</Tip>

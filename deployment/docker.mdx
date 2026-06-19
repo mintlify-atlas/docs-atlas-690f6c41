@@ -1,0 +1,121 @@
+---
+title: "Run AdGuardian Term with Docker"
+sidebarTitle: "Docker"
+description: "Deploy AdGuardian Term as a Docker container from Docker Hub or GHCR. The ~12 MB scratch image needs only -it and four environment variables."
+---
+
+Docker is the easiest way to run AdGuardian with no local dependencies. The image is built from a `rust:1.90-alpine` builder stage that compiles a statically linked musl binary, then copies only that binary and CA certificates into a `scratch` runtime image — producing a final image of approximately 12 MB.
+
+<Note>
+  The `-it` flags (interactive + TTY) are **mandatory** for every `docker run` command. AdGuardian is a TUI application that requires an attached terminal to render its interface. Omitting either flag will result in an immediate exit.
+</Note>
+
+<Tip>
+  If you need to access AdGuardian in an environment without a terminal — such as a CI runner, a remote server, or a homelab dashboard — see the [Web Mode](/deployment/web-mode) page, which covers running the TUI in a browser via ttyd.
+</Tip>
+
+## Quick start
+
+Pull and run the latest image from Docker Hub with a single command:
+
+```bash
+docker run -it lissy93/adguardian
+```
+
+If no environment variables are provided, AdGuardian will interactively prompt you for your AdGuard Home connection details on startup.
+
+## With credentials
+
+Pass your AdGuard Home instance details as environment variables using `-e` flags so the app connects immediately without prompting:
+
+```bash
+docker run \
+  -e "ADGUARD_IP=192.168.180.1" \
+  -e "ADGUARD_PORT=3000" \
+  -e "ADGUARD_USERNAME=admin" \
+  -e "ADGUARD_PASSWORD=bobs-your-uncle" \
+  -it lissy93/adguardian
+```
+
+| Environment Variable   | Description                                                         | Default |
+| ---------------------- | ------------------------------------------------------------------- | ------- |
+| `ADGUARD_IP`           | IP address of your AdGuard Home instance                            | —       |
+| `ADGUARD_PORT`         | Port AdGuard Home is listening on                                   | —       |
+| `ADGUARD_USERNAME`     | AdGuard Home username                                               | —       |
+| `ADGUARD_PASSWORD`     | AdGuard Home password                                               | —       |
+| `ADGUARD_PROTOCOL`     | Protocol used to contact AdGuard Home (`http` or `https`)           | `http`  |
+| `ADGUARD_UPDATE_INTERVAL` | How often the UI refreshes, in seconds                           | `2`     |
+| `ADGUARD_TIMEOUT`      | Per-request timeout when contacting AdGuard Home, in seconds        | `5`     |
+| `ADGUARD_QUERYLOG_LIMIT` | Number of query log entries fetched per update                    | `100`   |
+
+## Image registries
+
+The same image is published to two registries and kept in sync by the project's CI pipeline on every release:
+
+<CardGroup cols={2}>
+  <Card title="Docker Hub" icon="docker" href="https://hub.docker.com/r/lissy93/adguardian">
+    ```bash
+    docker run -it lissy93/adguardian
+    ```
+  </Card>
+  <Card title="GitHub Container Registry" icon="github" href="https://github.com/Lissy93/AdGuardian-Term/pkgs/container/adguardian">
+    ```bash
+    docker run -it ghcr.io/lissy93/adguardian
+    ```
+  </Card>
+</CardGroup>
+
+Both tags resolve to identical images. Use GHCR if Docker Hub is unavailable in your environment.
+
+## Building the image yourself
+
+If you want to build the image locally from the source `Dockerfile`, use `docker buildx build`:
+
+```bash
+docker buildx build -t adguardian .
+docker run -it adguardian
+```
+
+The `Dockerfile` uses a multi-stage build: the `rust:1.90-alpine` builder stage compiles the binary with `cargo build --release`, copies it to `/adguardian`, and the `scratch` runtime stage picks it up. The build also installs `build-base`, `cmake`, `perl`, and `ca-certificates` in the builder, so none of those tools end up in the final image.
+
+For architectures where the musl/scratch build is not supported (32-bit, `ppc64le`, `s390x`), use `Dockerfile.full` instead, which cross-compiles against a `debian:bookworm-slim` runtime base:
+
+```bash
+docker buildx build -f Dockerfile.full -t adguardian .
+```
+
+## Docker Compose
+
+To manage AdGuardian alongside other services, add it to a `compose.yaml` file. The `stdin_open` and `tty` options are the Compose equivalents of `-it`:
+
+```yaml
+services:
+  adguardian:
+    image: lissy93/adguardian
+    stdin_open: true   # equivalent to -i
+    tty: true          # equivalent to -t
+    environment:
+      - ADGUARD_IP=192.168.180.1
+      - ADGUARD_PORT=3000
+      - ADGUARD_USERNAME=admin
+      - ADGUARD_PASSWORD=bobs-your-uncle
+    restart: unless-stopped
+```
+
+Run it with:
+
+```bash
+docker compose up
+```
+
+## Image details
+
+| Property          | Value                                                     |
+| ----------------- | --------------------------------------------------------- |
+| **Runtime base**  | `scratch` (empty image — no shell, no OS packages)        |
+| **Builder base**  | `rust:1.90-alpine`                                        |
+| **Binary type**   | Statically compiled with musl — no shared libraries       |
+| **CA certs**      | Bundled from the Alpine builder (`/etc/ssl/certs/ca-certificates.crt`) and set via `SSL_CERT_FILE` |
+| **Runs as**       | UID `65534` / GID `65534` (the `nobody` user)             |
+| **Entrypoint**    | `/adguardian`                                             |
+| **Approx. size**  | ~12 MB                                                    |

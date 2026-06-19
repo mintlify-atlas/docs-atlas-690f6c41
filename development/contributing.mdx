@@ -1,0 +1,93 @@
+---
+title: "Contributing to AdGuardian Term"
+sidebarTitle: "Contributing"
+description: "Set up a local development environment, understand the project workflow, and submit pull requests to AdGuardian Term — an open-source Rust TUI project."
+---
+
+AdGuardian Term welcomes contributions of all kinds — code, bug reports, documentation improvements, and feature requests. The project follows the [Contributor Covenant v2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/) as its Code of Conduct, and is fully open source under the MIT license.
+
+## Prerequisites
+
+Before you begin, make sure you have the following installed:
+
+- **Rust toolchain** — install via [rustup](https://forge.rust-lang.org/infra/other-installation-methods.html). Run `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh` to get started.
+- **Git** — required to clone the repository and manage branches.
+- **make** _(optional)_ — used to run the convenience targets defined in the project `Makefile`. Cargo commands can be used directly as an alternative.
+
+## Local Setup
+
+<Steps>
+  <Step title="Fork the repository">
+    Head to [github.com/Lissy93/AdGuardian-Term](https://github.com/Lissy93/AdGuardian-Term) and click **Fork** to create your own copy of the repo under your GitHub account.
+  </Step>
+  <Step title="Clone and enter the project directory">
+    ```bash
+    git clone git@github.com:<your-username>/AdGuardian-Term.git && cd AdGuardian-Term
+    ```
+  </Step>
+  <Step title="Run in development mode">
+    ```bash
+    cargo run
+    ```
+    This compiles and launches the dashboard. You'll be prompted for your AdGuard Home connection details if the required environment variables are not set.
+  </Step>
+  <Step title="Make your changes">
+    Edit source files under `src/`. The codebase is split into `fetch/`, `widgets/`, `ui.rs`, `welcome.rs`, and `main.rs` — see the [Architecture](/development/architecture) page for a full breakdown.
+  </Step>
+  <Step title="Run the test suite">
+    ```bash
+    cargo test
+    ```
+    All unit tests live in `#[cfg(test)]` blocks co-located with the source files they cover.
+  </Step>
+  <Step title="Push and open a pull request">
+    Push your branch to your fork and open a PR against the `main` branch of the upstream repository. The CI pipeline will automatically run quality and security checks against your changes.
+  </Step>
+</Steps>
+
+## Development Commands
+
+The following Cargo commands cover the full development workflow. Each also has a corresponding `make` target defined in the project [`Makefile`](https://github.com/Lissy93/AdGuardian-Term/blob/main/Makefile).
+
+| Command | Make equivalent | Purpose |
+|---|---|---|
+| `cargo run` | `make run` | Build and run the app in development mode |
+| `cargo build` | `make build` | Compile all source files and dependencies |
+| `cargo test` | `make test` | Run unit tests |
+| `cargo check` | `make check` | Check for compile errors without producing a binary |
+| `cargo clippy -- -D warnings` | `make clippy` | Lint for common mistakes and style issues |
+| `cargo fmt -- --check` | `make fmt` | Verify code formatting |
+| `cargo doc --no-deps` | `make doc` | Generate Rust API documentation from doc comments |
+| `cargo bench` | `make bench` | Run benchmark tests |
+
+<Tip>
+  Running `make` with no target executes the full development cycle in order: **clean → build → test → doc → run**.
+</Tip>
+
+## CI/CD
+
+All testing, building, and publishing is handled by GitHub Actions. The table below summarises each workflow and what triggers it.
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| **CI** | Every PR and push | Runs quality checks (fmt, clippy, tests, build, docs) and security checks (zizmor, secret scan, dependency review) |
+| **Tag** | Merge to `main` | Bumps the crate version and pushes a new git tag |
+| **Release** | New tag pushed | Compiles binaries for all supported targets and drafts a GitHub Release with SHA256 checksums and provenance attestations |
+| **Publish crates** | Tag event | Publishes the compiled crate to [crates.io](https://crates.io/crates/adguardian) |
+| **Docker** | Tag or source change | Builds and pushes the Docker image to DockerHub and GHCR |
+| **Generate Rust Docs** | Tag event | Generates documentation from Rustdoc and uploads to GitHub Pages at `lissy93.github.io/AdGuardian-Term/adguardian` |
+| **Mirror** | Push to `main` | Syncs the repository to the Codeberg mirror at [codeberg.org/alicia/adguardian](https://codeberg.org/alicia/adguardian) |
+
+## Not a Coder?
+
+There are plenty of other ways to support AdGuardian Term:
+
+- **Star the repo** on GitHub to help others discover the project.
+- **Sponsor** the author via [GitHub Sponsors](https://github.com/sponsors/Lissy93).
+- **Share** the project with others who run AdGuard Home.
+- **Report bugs** by opening an issue — detailed reproduction steps and terminal output are always helpful.
+- **Improve the docs** — documentation fixes and additions are just as valuable as code contributions.
+
+<Tip>
+  New to open source and not sure where to start? Check out [git-into-open-source](https://github.com/Lissy93/git-into-open-source) for a beginner-friendly guide to making your first contribution.
+</Tip>

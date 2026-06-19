@@ -1,0 +1,103 @@
+---
+title: "Build AdGuardian Term from Source"
+sidebarTitle: "Build from Source"
+description: "Clone the AdGuardian Term repository and compile a release binary with Cargo. Useful for unsupported architectures or custom forks."
+---
+
+Building from source gives you full control over the binary — useful when your CPU architecture is not covered by the pre-built releases, when you want to apply custom patches, or when you are working on a fork. You will need the Rust toolchain and Git; `make` is optional but convenient.
+
+<Tip>
+  If you are planning to contribute code, see the [Development > Contributing](/development/contributing) page for the full development workflow, including how to run the test suite and submit a pull request.
+</Tip>
+
+## Prerequisites
+
+<Steps>
+  <Step title="Install Rust via rustup">
+    The official installer sets up `cargo`, `rustc`, and `rustup` in one step:
+
+    ```bash
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+    ```
+
+    Follow the on-screen prompts and restart your shell (or run `source "$HOME/.cargo/env"`) so that `cargo` is on your `PATH`. For alternative installation methods, see the [rustup documentation](https://forge.rust-lang.org/infra/other-installation-methods.html).
+  </Step>
+  <Step title="Install Git">
+    Git is required to clone the repository. Install it using your system's package manager if it is not already present — see the [Git installation guide](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git) for platform-specific instructions.
+  </Step>
+  <Step title="Install make (optional)">
+    `make` is only needed if you want to use the convenience targets in the `Makefile`. It is pre-installed on most Linux distributions and macOS. On Windows, you can skip it and run the underlying `cargo` commands directly.
+  </Step>
+</Steps>
+
+## Clone and build
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone git@github.com:Lissy93/AdGuardian-Term.git
+    cd AdGuardian-Term
+    ```
+  </Step>
+  <Step title="Compile a release binary">
+    ```bash
+    cargo build --release
+    ```
+
+    Cargo downloads and compiles all dependencies listed in `Cargo.toml`, then links the final binary. The first build takes a few minutes; subsequent builds are faster thanks to incremental compilation.
+  </Step>
+  <Step title="Run the binary">
+    ```bash
+    ./target/release/adguardian
+    ```
+
+    On Windows the binary is named `adguardian.exe`:
+
+    ```bash
+    .\target\release\adguardian.exe
+    ```
+
+    If your AdGuard Home details are not set as environment variables, the app will prompt you for them interactively on first launch.
+  </Step>
+  <Step title="Or use make to clean, build, test, and run in one command">
+    If you have `make` installed, the default target runs the full pipeline:
+
+    ```bash
+    make
+    ```
+
+    This is equivalent to running `make clean`, `make build`, `make test`, `make doc`, and `make run` in sequence.
+  </Step>
+</Steps>
+
+## Makefile targets
+
+The `Makefile` at the root of the repository provides the following targets. Every target ultimately delegates to `cargo` — you can run the equivalent `cargo` command directly if `make` is unavailable.
+
+| Target         | What it does                                                                           | Equivalent cargo command                        |
+| -------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `make` / `make all` | Runs `clean`, `build`, `test`, `doc`, and `run` in sequence                     | —                                               |
+| `make run`     | Compiles the project (if necessary) then runs it                                       | `cargo build --all-features && cargo run`       |
+| `make build`   | Compiles the project and all dependencies with every feature flag enabled              | `cargo build --all-features`                    |
+| `make test`    | Compiles the project then runs all unit tests and rustdoc tests                        | `cargo test --all-features`                     |
+| `make bench`   | Compiles the project then executes the benchmark suite                                 | `cargo bench`                                   |
+| `make doc`     | Generates HTML documentation from rustdoc comments (excludes dependency docs)         | `cargo doc --no-deps --all-features`            |
+| `make check`   | Checks the source for compilation errors without producing a binary                    | `cargo check --all-features`                    |
+| `make fmt`     | Verifies that all `bin` and `lib` files conform to the project's `rustfmt` style rules | `cargo fmt -- --check`                          |
+| `make clippy`  | Runs the Clippy linter and treats all warnings as errors                               | `cargo clippy -- -D warnings`                   |
+| `make clean`   | Removes the `target` directory and all compiled artefacts                              | `cargo clean`                                   |
+
+## Release binary location
+
+After `cargo build --release` (or `make build`, which builds in debug mode by default) completes, the compiled binary is written to:
+
+```
+./target/release/adguardian        # Linux / macOS
+.\target\release\adguardian.exe    # Windows
+```
+
+You can copy this binary to any directory on your `PATH` to make `adguardian` available system-wide, for example:
+
+```bash
+sudo cp ./target/release/adguardian /usr/local/bin/adguardian
+```
